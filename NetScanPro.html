@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NetScan Pro — Network Security Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg0: #050810;
+  --bg1: #080d1a;
+  --bg2: #0d1426;
+  --bg3: #111c35;
+  --bg4: #162244;
+  --glass: rgba(13,20,38,0.75);
+  --glass2: rgba(20,32,60,0.6);
+  --neon-cyan: #00f5ff;
+  --neon-blue: #0080ff;
+  --neon-green: #00ff88;
+  --neon-red: #ff3355;
+  --neon-orange: #ff8800;
+  --neon-purple: #8844ff;
+  --neon-yellow: #ffe000;
+  --text-primary: #e8f4ff;
+  --text-secondary: #8ab0d8;
+  --text-muted: #4a6080;
+  --border: rgba(0,245,255,0.15);
+  --border-bright: rgba(0,245,255,0.4);
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-display: 'Orbitron', monospace;
+  --font-body: 'Rajdhani', sans-serif;
+  --scan-dur: 2s;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg0);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 15px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Animated Background ── */
+.bg-grid {
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+.bg-glow {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(0,128,255,0.08) 0%, transparent 70%),
+              radial-gradient(ellipse 30% 50% at 0% 50%, rgba(0,245,255,0.05) 0%, transparent 60%),
+              radial-gradient(ellipse 30% 50% at 100% 80%, rgba(136,68,255,0.05) 0%, transparent 60%);
+}
+
+/* ── Layout ── */
+.app { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ── Header ── */
+header {
+  display: flex; align-items: center; gap: 20px;
+  padding: 14px 28px;
+  background: rgba(5,8,16,0.9);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  position: sticky; top: 0; z-index: 100;
+}
+.logo {
+  font-family: var(--font-display);
+  font-size: 18px; font-weight: 700;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 20px rgba(0,245,255,0.5);
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+.logo span { color: var(--neon-blue); }
+.header-status {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
+}
+.status-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--neon-green);
+  box-shadow: 0 0 8px var(--neon-green);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.header-spacer { flex: 1; }
+.nav-tabs { display: flex; gap: 4px; }
+.nav-tab {
+  padding: 7px 16px; border-radius: 6px; cursor: pointer;
+  font-family: var(--font-body); font-size: 13px; font-weight: 600;
+  color: var(--text-muted); letter-spacing: 0.5px;
+  transition: all 0.2s; border: 1px solid transparent;
+  white-space: nowrap;
+}
+.nav-tab:hover { color: var(--text-secondary); background: var(--bg3); }
+.nav-tab.active {
+  color: var(--neon-cyan); border-color: var(--border-bright);
+  background: rgba(0,245,255,0.08);
+  text-shadow: 0 0 12px rgba(0,245,255,0.4);
+}
+
+/* ── Main Layout ── */
+.main { display: flex; flex: 1; }
+
+/* ── Sidebar ── */
+.sidebar {
+  width: 300px; flex-shrink: 0;
+  background: rgba(8,13,26,0.95);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  backdrop-filter: blur(8px);
+}
+.sidebar-section { padding: 16px; border-bottom: 1px solid var(--border); }
+.sidebar-title {
+  font-family: var(--font-mono); font-size: 10px;
+  color: var(--neon-cyan); letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 12px; opacity: 0.7;
+}
+
+/* ── Scan Controls ── */
+.scan-input-wrap { position: relative; margin-bottom: 10px; }
+.scan-input {
+  width: 100%; padding: 10px 14px; padding-right: 40px;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text-primary);
+  font-family: var(--font-mono); font-size: 13px;
+  outline: none; transition: border-color 0.2s;
+}
+.scan-input:focus { border-color: var(--neon-cyan); box-shadow: 0 0 0 2px rgba(0,245,255,0.1); }
+.scan-input::placeholder { color: var(--text-muted); }
+.scan-btn {
+  width: 100%; padding: 11px;
+  background: linear-gradient(135deg, rgba(0,128,255,0.3), rgba(0,245,255,0.2));
+  border: 1px solid var(--neon-cyan); border-radius: 8px;
+  color: var(--neon-cyan); font-family: var(--font-display); font-size: 12px;
+  font-weight: 700; letter-spacing: 2px; cursor: pointer;
+  transition: all 0.2s; text-shadow: 0 0 10px rgba(0,245,255,0.5);
+  position: relative; overflow: hidden;
+}
+.scan-btn::before {
+  content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0,245,255,0.1), transparent);
+  transition: left 0.4s;
+}
+.scan-btn:hover::before { left: 100%; }
+.scan-btn:hover { background: linear-gradient(135deg, rgba(0,128,255,0.5), rgba(0,245,255,0.3)); box-shadow: 0 0 20px rgba(0,245,255,0.3); }
+.scan-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.scan-options { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.option-btn {
+  padding: 7px 6px; border-radius: 6px; cursor: pointer; text-align: center;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.5px;
+  border: 1px solid var(--border); background: var(--bg2); color: var(--text-muted);
+  transition: all 0.2s;
+}
+.option-btn.active { border-color: var(--neon-blue); color: var(--neon-blue); background: rgba(0,128,255,0.1); }
+.option-btn:hover { border-color: var(--border-bright); color: var(--text-secondary); }
+
+/* ── Scan Progress ── */
+.scan-progress { margin-top: 14px; display: none; }
+.scan-progress.visible { display: block; }
+.progress-bar-wrap {
+  height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden; margin-bottom: 8px;
+}
+.progress-bar {
+  height: 100%; border-radius: 2px; width: 0%;
+  background: linear-gradient(90deg, var(--neon-blue), var(--neon-cyan));
+  box-shadow: 0 0 8px var(--neon-cyan);
+  transition: width 0.3s ease;
+}
+.progress-label { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+
+/* ── Risk Summary ── */
+.risk-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.risk-card {
+  padding: 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg2); text-align: center;
+}
+.risk-card .num {
+  font-family: var(--font-display); font-size: 22px; font-weight: 700;
+  line-height: 1;
+}
+.risk-card .lbl { font-size: 10px; color: var(--text-muted); margin-top: 4px; font-family: var(--font-mono); }
+.risk-card.critical .num { color: var(--neon-red); text-shadow: 0 0 12px rgba(255,51,85,0.5); }
+.risk-card.high .num { color: var(--neon-orange); text-shadow: 0 0 12px rgba(255,136,0,0.5); }
+.risk-card.medium .num { color: var(--neon-yellow); }
+.risk-card.low .num { color: var(--neon-green); }
+
+/* ── Host List ── */
+.host-list { flex: 1; overflow-y: auto; padding: 8px; }
+.host-item {
+  padding: 10px 12px; border-radius: 8px; margin-bottom: 6px; cursor: pointer;
+  border: 1px solid transparent; background: var(--bg2); transition: all 0.2s;
+  position: relative; overflow: hidden;
+}
+.host-item::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--neon-cyan); opacity: 0; transition: opacity 0.2s;
+}
+.host-item:hover::before, .host-item.active::before { opacity: 1; }
+.host-item:hover, .host-item.active {
+  border-color: var(--border); background: var(--bg3);
+}
+.host-item.active { border-color: var(--border-bright); }
+.host-ip { font-family: var(--font-mono); font-size: 13px; color: var(--neon-cyan); }
+.host-name { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.host-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.host-badge {
+  padding: 2px 7px; border-radius: 4px; font-size: 10px; font-family: var(--font-mono);
+  border: 1px solid; font-weight: 600; letter-spacing: 0.5px;
+}
+.badge-critical { border-color: var(--neon-red); color: var(--neon-red); background: rgba(255,51,85,0.1); }
+.badge-high { border-color: var(--neon-orange); color: var(--neon-orange); background: rgba(255,136,0,0.1); }
+.badge-medium { border-color: var(--neon-yellow); color: var(--neon-yellow); background: rgba(255,224,0,0.1); }
+.badge-low { border-color: var(--neon-green); color: var(--neon-green); background: rgba(0,255,136,0.1); }
+.badge-info { border-color: var(--neon-blue); color: var(--neon-blue); background: rgba(0,128,255,0.1); }
+.host-ports { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-left: auto; }
+
+/* ── Content Area ── */
+.content { flex: 1; overflow-y: auto; padding: 20px; min-width: 0; }
+
+/* ── Dashboard ── */
+.dashboard-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.stat-card {
+  padding: 18px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--glass); backdrop-filter: blur(8px);
+  position: relative; overflow: hidden;
+}
+.stat-card::after {
+  content: ''; position: absolute; top: 0; right: 0; width: 60px; height: 60px;
+  border-radius: 50%; opacity: 0.06; transform: translate(20px,-20px);
+}
+.stat-card.c1::after { background: var(--neon-cyan); }
+.stat-card.c2::after { background: var(--neon-red); }
+.stat-card.c3::after { background: var(--neon-orange); }
+.stat-card.c4::after { background: var(--neon-green); }
+.stat-label { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+.stat-value { font-family: var(--font-display); font-size: 28px; font-weight: 700; line-height: 1; }
+.stat-sub { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+.stat-card.c1 .stat-value { color: var(--neon-cyan); text-shadow: 0 0 20px rgba(0,245,255,0.4); }
+.stat-card.c2 .stat-value { color: var(--neon-red); text-shadow: 0 0 20px rgba(255,51,85,0.4); }
+.stat-card.c3 .stat-value { color: var(--neon-orange); text-shadow: 0 0 20px rgba(255,136,0,0.4); }
+.stat-card.c4 .stat-value { color: var(--neon-green); text-shadow: 0 0 20px rgba(0,255,136,0.4); }
+
+/* ── Section ── */
+.section { margin-bottom: 20px; }
+.section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.section-title { font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: 1.5px; color: var(--text-secondary); text-transform: uppercase; }
+.section-line { flex: 1; height: 1px; background: var(--border); }
+.section-badge { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+
+/* ── Host Detail ── */
+.host-detail { display: none; }
+.host-detail.visible { display: block; }
+.host-header-card {
+  padding: 20px 24px; border-radius: 12px;
+  background: var(--glass); border: 1px solid var(--border-bright);
+  backdrop-filter: blur(8px); margin-bottom: 16px;
+  display: flex; align-items: flex-start; gap: 20px;
+}
+.host-icon {
+  width: 56px; height: 56px; border-radius: 12px;
+  background: rgba(0,245,255,0.1); border: 1px solid var(--border-bright);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; flex-shrink: 0;
+}
+.host-detail-name { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--text-primary); }
+.host-detail-ip { font-family: var(--font-mono); font-size: 14px; color: var(--neon-cyan); margin-top: 4px; }
+.host-detail-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.meta-pill {
+  padding: 4px 12px; border-radius: 20px; font-size: 11px; font-family: var(--font-mono);
+  border: 1px solid var(--border); background: var(--bg2); color: var(--text-secondary);
+}
+.risk-score-circle {
+  margin-left: auto; flex-shrink: 0;
+  width: 80px; height: 80px; border-radius: 50%;
+  background: conic-gradient(var(--neon-red) 0% 70%, var(--bg3) 70% 100%);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.risk-score-inner {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: var(--bg1); display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.risk-score-num { font-family: var(--font-display); font-size: 18px; font-weight: 900; color: var(--neon-red); }
+.risk-score-lbl { font-size: 9px; color: var(--text-muted); font-family: var(--font-mono); }
+
+/* ── Port Table ── */
+.port-table { width: 100%; border-collapse: collapse; }
+.port-table th {
+  text-align: left; padding: 10px 14px;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--text-muted); border-bottom: 1px solid var(--border);
+}
+.port-table td { padding: 11px 14px; border-bottom: 1px solid rgba(0,245,255,0.05); vertical-align: top; }
+.port-table tr:last-child td { border-bottom: none; }
+.port-table tr { transition: background 0.15s; }
+.port-table tr:hover td { background: rgba(0,245,255,0.03); }
+.port-num { font-family: var(--font-mono); font-size: 13px; color: var(--neon-cyan); font-weight: 600; }
+.port-service { font-family: var(--font-mono); font-size: 12px; color: var(--text-primary); }
+.port-version { font-size: 12px; color: var(--text-secondary); font-family: var(--font-mono); }
+.port-state { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 11px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; }
+.dot-open { background: var(--neon-green); box-shadow: 0 0 6px var(--neon-green); }
+.dot-closed { background: var(--text-muted); }
+.dot-filtered { background: var(--neon-yellow); }
+.explain-btn {
+  padding: 3px 10px; border-radius: 4px; font-size: 10px; font-family: var(--font-mono);
+  border: 1px solid var(--border); background: transparent; color: var(--text-muted);
+  cursor: pointer; transition: all 0.2s; white-space: nowrap;
+}
+.explain-btn:hover { border-color: var(--neon-blue); color: var(--neon-blue); background: rgba(0,128,255,0.1); }
+
+/* ── Expandable Explanation ── */
+.explanation-box {
+  display: none; margin-top: 8px; padding: 12px 14px; border-radius: 8px;
+  background: var(--bg1); border: 1px solid rgba(0,128,255,0.3);
+  border-left: 3px solid var(--neon-blue);
+}
+.explanation-box.open { display: block; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+.exp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.exp-item-label { font-family: var(--font-mono); font-size: 10px; color: var(--neon-blue); letter-spacing: 1px; margin-bottom: 4px; }
+.exp-item-text { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+.cve-tag {
+  display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-family: var(--font-mono);
+  background: rgba(255,51,85,0.15); border: 1px solid rgba(255,51,85,0.3); color: var(--neon-red);
+  margin: 2px; cursor: pointer;
+}
+.cve-tag:hover { background: rgba(255,51,85,0.25); }
+
+/* ── Network Topology ── */
+#topology-canvas { width: 100%; border-radius: 12px; display: block; cursor: grab; }
+#topology-canvas:active { cursor: grabbing; }
+.topology-wrap {
+  border: 1px solid var(--border); border-radius: 12px;
+  background: var(--bg1); overflow: hidden; position: relative;
+}
+.topo-legend {
+  position: absolute; bottom: 12px; left: 12px;
+  display: flex; gap: 12px; flex-wrap: wrap;
+}
+.topo-legend-item { display: flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* ── AI Assistant ── */
+.ai-panel {
+  position: fixed; right: 0; top: 0; bottom: 0; width: 360px;
+  background: rgba(5,8,16,0.97); border-left: 1px solid var(--border);
+  backdrop-filter: blur(16px); z-index: 200;
+  display: flex; flex-direction: column;
+  transform: translateX(100%); transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+.ai-panel.open { transform: translateX(0); }
+.ai-header {
+  padding: 16px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.ai-avatar {
+  width: 34px; height: 34px; border-radius: 8px;
+  background: linear-gradient(135deg, rgba(136,68,255,0.4), rgba(0,128,255,0.4));
+  border: 1px solid rgba(136,68,255,0.4); display: flex; align-items: center;
+  justify-content: center; font-size: 16px;
+}
+.ai-name { font-family: var(--font-display); font-size: 13px; font-weight: 700; color: var(--neon-purple); }
+.ai-status { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+.ai-close { margin-left: auto; cursor: pointer; color: var(--text-muted); font-size: 18px; padding: 4px; line-height: 1; }
+.ai-close:hover { color: var(--text-primary); }
+.ai-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.ai-msg {
+  padding: 12px 14px; border-radius: 10px; font-size: 13px; line-height: 1.6;
+  animation: fadeIn 0.2s ease;
+}
+.ai-msg.ai {
+  background: rgba(136,68,255,0.12); border: 1px solid rgba(136,68,255,0.2);
+  border-radius: 10px 10px 10px 2px; color: var(--text-secondary);
+}
+.ai-msg.user {
+  background: rgba(0,128,255,0.1); border: 1px solid rgba(0,128,255,0.2);
+  border-radius: 10px 10px 2px 10px; color: var(--text-primary);
+  align-self: flex-end; max-width: 85%;
+}
+.ai-msg.thinking {
+  background: rgba(136,68,255,0.06); border: 1px solid rgba(136,68,255,0.15);
+  color: var(--text-muted); font-family: var(--font-mono); font-size: 11px;
+}
+.ai-input-wrap { padding: 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+.ai-input {
+  flex: 1; padding: 10px 14px;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text-primary);
+  font-family: var(--font-body); font-size: 13px; outline: none;
+  transition: border-color 0.2s;
+}
+.ai-input:focus { border-color: rgba(136,68,255,0.5); }
+.ai-send {
+  padding: 10px 16px; border-radius: 8px; cursor: pointer;
+  background: rgba(136,68,255,0.2); border: 1px solid rgba(136,68,255,0.4);
+  color: var(--neon-purple); font-size: 14px; transition: all 0.2s;
+}
+.ai-send:hover { background: rgba(136,68,255,0.35); box-shadow: 0 0 12px rgba(136,68,255,0.3); }
+.ai-quick-btns { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 12px; }
+.ai-quick {
+  padding: 5px 10px; border-radius: 20px; font-size: 11px; font-family: var(--font-mono);
+  border: 1px solid var(--border); background: var(--bg2); color: var(--text-muted);
+  cursor: pointer; transition: all 0.2s;
+}
+.ai-quick:hover { border-color: rgba(136,68,255,0.4); color: var(--neon-purple); }
+
+/* ── AI Toggle Button ── */
+.ai-toggle-btn {
+  position: fixed; right: 20px; bottom: 24px; z-index: 150;
+  width: 52px; height: 52px; border-radius: 50%; cursor: pointer;
+  background: linear-gradient(135deg, rgba(136,68,255,0.6), rgba(0,128,255,0.4));
+  border: 1px solid rgba(136,68,255,0.5);
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+  box-shadow: 0 0 20px rgba(136,68,255,0.4);
+  transition: all 0.2s; animation: bob 3s ease-in-out infinite;
+}
+@keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+.ai-toggle-btn:hover { box-shadow: 0 0 30px rgba(136,68,255,0.6); transform: scale(1.1); animation: none; }
+
+/* ── Scan Visualizer ── */
+.scan-vis { border-radius: 12px; border: 1px solid var(--border); overflow: hidden; background: var(--bg1); margin-bottom: 16px; }
+.scan-vis-header {
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
+}
+.scan-vis-body { padding: 12px 16px; height: 120px; overflow-y: auto; }
+.log-line {
+  font-family: var(--font-mono); font-size: 11px; line-height: 1.8;
+  animation: fadeIn 0.15s ease;
+}
+.log-line .ts { color: var(--text-muted); margin-right: 8px; }
+.log-line.info .msg { color: var(--neon-cyan); }
+.log-line.success .msg { color: var(--neon-green); }
+.log-line.warn .msg { color: var(--neon-orange); }
+.log-line.error .msg { color: var(--neon-red); }
+.log-line.data .msg { color: var(--text-secondary); }
+
+/* ── Vuln Cards ── */
+.vuln-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.vuln-card {
+  padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg2); transition: all 0.2s; cursor: pointer;
+}
+.vuln-card:hover { border-color: var(--border-bright); transform: translateY(-1px); }
+.vuln-severity { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.severity-bar {
+  height: 3px; border-radius: 2px; flex: 1;
+  background: linear-gradient(90deg, currentColor, transparent);
+}
+.vuln-title { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
+.vuln-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+.vuln-footer { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.vuln-cve { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+.vuln-score { font-family: var(--font-display); font-size: 12px; font-weight: 700; }
+
+/* ── Timeline ── */
+.timeline { position: relative; padding-left: 24px; }
+.timeline::before { content:''; position:absolute; left:8px; top:0; bottom:0; width:1px; background: var(--border); }
+.timeline-item { position: relative; margin-bottom: 18px; }
+.timeline-dot {
+  position: absolute; left: -20px; top: 6px;
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid; background: var(--bg1);
+}
+.timeline-item.new .timeline-dot { border-color: var(--neon-red); box-shadow: 0 0 8px var(--neon-red); }
+.timeline-item.change .timeline-dot { border-color: var(--neon-orange); }
+.timeline-item.normal .timeline-dot { border-color: var(--text-muted); }
+.timeline-time { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-bottom: 4px; }
+.timeline-text { font-size: 13px; color: var(--text-secondary); }
+.timeline-text strong { color: var(--text-primary); }
+
+/* ── Heatmap ── */
+.heatmap-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.heatmap-cell {
+  aspect-ratio: 1; border-radius: 4px; cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono); font-size: 8px; color: transparent;
+}
+.heatmap-cell:hover { transform: scale(1.2); color: white; z-index: 1; position: relative; }
+
+/* ── Page Views ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg1); }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--neon-cyan); }
+
+/* ── Tooltip ── */
+.tooltip {
+  position: fixed; z-index: 999; pointer-events: none;
+  background: var(--bg2); border: 1px solid var(--border-bright);
+  border-radius: 8px; padding: 10px 14px;
+  font-family: var(--font-mono); font-size: 12px;
+  color: var(--text-primary); max-width: 240px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  opacity: 0; transition: opacity 0.15s;
+}
+.tooltip.visible { opacity: 1; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .sidebar { width: 240px; }
+  .dashboard-grid { grid-template-columns: 1fr 1fr; }
+  .vuln-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 650px) {
+  .sidebar { display: none; }
+  .dashboard-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ── Attack Graph ── */
+.attack-graph-wrap {
+  border: 1px solid var(--border); border-radius: 12px;
+  background: var(--bg1); overflow: hidden; position: relative;
+}
+#attack-canvas { width: 100%; display: block; }
+
+/* ── Loading Screen ── */
+#loading-screen {
+  position: fixed; inset: 0; background: var(--bg0);
+  z-index: 9999; display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 20px;
+  transition: opacity 0.5s;
+}
+.loading-logo { font-family: var(--font-display); font-size: 32px; font-weight: 900; color: var(--neon-cyan); text-shadow: 0 0 30px rgba(0,245,255,0.6); letter-spacing: 4px; }
+.loading-bar-wrap { width: 300px; height: 3px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+.loading-bar { height: 100%; background: linear-gradient(90deg, var(--neon-blue), var(--neon-cyan)); animation: load 1.5s ease forwards; }
+@keyframes load { from{width:0} to{width:100%} }
+.loading-text { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); letter-spacing: 2px; }
+</style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loading-screen">
+  <div class="loading-logo">NETSCAN PRO</div>
+  <div class="loading-bar-wrap"><div class="loading-bar"></div></div>
+  <div class="loading-text" id="loading-text">INITIALIZING SUBSYSTEMS...</div>
+</div>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<div class="app" id="app" style="display:none">
+
+<!-- Header -->
+<header>
+  <div class="logo">NET<span>SCAN</span> PRO</div>
+  <div class="header-status">
+    <div class="status-dot"></div>
+    <span id="header-status-text">SYSTEM READY</span>
+  </div>
+  <div class="header-spacer"></div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="switchPage('dashboard')">Dashboard</div>
+    <div class="nav-tab" onclick="switchPage('hosts')">Hosts</div>
+    <div class="nav-tab" onclick="switchPage('topology')">Topology</div>
+    <div class="nav-tab" onclick="switchPage('vulns')">Vulnerabilities</div>
+    <div class="nav-tab" onclick="switchPage('timeline')">Timeline</div>
+    <div class="nav-tab" onclick="switchPage('attack')">Attack Graph</div>
+  </div>
+</header>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <!-- Scan Controls -->
+    <div class="sidebar-section">
+      <div class="sidebar-title">// Target Configuration</div>
+      <div class="scan-input-wrap">
+        <input class="scan-input" type="text" id="scan-target" value="192.168.1.0/24" placeholder="IP, Range, or CIDR">
+      </div>
+      <div class="scan-options">
+        <div class="option-btn active" id="opt-quick" onclick="toggleOpt('quick')">QUICK</div>
+        <div class="option-btn" id="opt-deep" onclick="toggleOpt('deep')">DEEP</div>
+        <div class="option-btn active" id="opt-tcp" onclick="toggleOpt('tcp')">TCP</div>
+        <div class="option-btn" id="opt-udp" onclick="toggleOpt('udp')">UDP</div>
+        <div class="option-btn active" id="opt-os" onclick="toggleOpt('os')">OS DETECT</div>
+        <div class="option-btn active" id="opt-svc" onclick="toggleOpt('svc')">SVC VER</div>
+      </div>
+      <button class="scan-btn" id="scan-btn" onclick="startScan()" style="margin-top:12px">▶ INITIALIZE SCAN</button>
+      <div class="scan-progress" id="scan-progress">
+        <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+        <div class="progress-label" id="progress-label">Initializing...</div>
+      </div>
+    </div>
+
+    <!-- Risk Summary -->
+    <div class="sidebar-section">
+      <div class="sidebar-title">// Risk Summary</div>
+      <div class="risk-summary">
+        <div class="risk-card critical"><div class="num" id="rs-critical">3</div><div class="lbl">CRITICAL</div></div>
+        <div class="risk-card high"><div class="num" id="rs-high">7</div><div class="lbl">HIGH</div></div>
+        <div class="risk-card medium"><div class="num" id="rs-medium">12</div><div class="lbl">MEDIUM</div></div>
+        <div class="risk-card low"><div class="num" id="rs-low">5</div><div class="lbl">LOW</div></div>
+      </div>
+    </div>
+
+    <!-- Host List -->
+    <div class="sidebar-title" style="padding:12px 16px 0">// Discovered Hosts</div>
+    <div class="host-list" id="host-list"></div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- Dashboard Page -->
+    <div class="page active" id="page-dashboard">
+      <div class="dashboard-grid">
+        <div class="stat-card c1">
+          <div class="stat-label">Active Hosts</div>
+          <div class="stat-value" id="stat-hosts">12</div>
+          <div class="stat-sub">↑ 2 new since last scan</div>
+        </div>
+        <div class="stat-card c2">
+          <div class="stat-label">Critical Issues</div>
+          <div class="stat-value" id="stat-critical">3</div>
+          <div class="stat-sub">Requires immediate action</div>
+        </div>
+        <div class="stat-card c3">
+          <div class="stat-label">Open Ports</div>
+          <div class="stat-value" id="stat-ports">47</div>
+          <div class="stat-sub">Across all discovered hosts</div>
+        </div>
+        <div class="stat-card c4">
+          <div class="stat-label">Security Score</div>
+          <div class="stat-value" id="stat-score">42</div>
+          <div class="stat-sub">/ 100 — Poor</div>
+        </div>
+      </div>
+
+      <!-- Live Scan Log -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Scan Activity</div>
+          <div class="section-line"></div>
+          <div class="section-badge" id="scan-status-badge">IDLE</div>
+        </div>
+        <div class="scan-vis">
+          <div class="scan-vis-header">
+            <div class="dot dot-open"></div>
+            <span>LIVE OUTPUT</span>
+            <span style="margin-left:auto;opacity:0.5" id="log-count">0 entries</span>
+          </div>
+          <div class="scan-vis-body" id="scan-log"></div>
+        </div>
+      </div>
+
+      <!-- Risk Heatmap -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Port Risk Heatmap</div>
+          <div class="section-line"></div>
+        </div>
+        <div style="padding:16px;background:var(--bg2);border-radius:12px;border:1px solid var(--border)">
+          <div class="heatmap-grid" id="heatmap"></div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:12px;font-family:var(--font-mono);font-size:10px;color:var(--text-muted)">
+            <span>LOW RISK</span>
+            <div style="flex:1;height:4px;border-radius:2px;background:linear-gradient(90deg,#00ff88,#ffe000,#ff8800,#ff3355)"></div>
+            <span>CRITICAL</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Services -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Exposed Services</div>
+          <div class="section-line"></div>
+        </div>
+        <div id="exposed-services-list"></div>
+      </div>
+    </div>
+
+    <!-- Hosts Page -->
+    <div class="page" id="page-hosts">
+      <div id="host-detail-panel">
+        <div style="text-align:center;padding:60px 0;color:var(--text-muted);font-family:var(--font-mono)">
+          <div style="font-size:32px;margin-bottom:12px;opacity:0.3">◎</div>
+          Select a host from the sidebar to view details
+        </div>
+      </div>
+    </div>
+
+    <!-- Topology Page -->
+    <div class="page" id="page-topology">
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Network Topology</div>
+          <div class="section-line"></div>
+          <div class="section-badge">INTERACTIVE</div>
+        </div>
+        <div class="topology-wrap">
+          <canvas id="topology-canvas" height="500"></canvas>
+          <div class="topo-legend">
+            <div class="topo-legend-item"><div class="legend-dot" style="background:var(--neon-red)"></div>Critical</div>
+            <div class="topo-legend-item"><div class="legend-dot" style="background:var(--neon-orange)"></div>High</div>
+            <div class="topo-legend-item"><div class="legend-dot" style="background:var(--neon-yellow)"></div>Medium</div>
+            <div class="topo-legend-item"><div class="legend-dot" style="background:var(--neon-green)"></div>Low</div>
+            <div class="topo-legend-item"><div class="legend-dot" style="background:var(--neon-cyan)"></div>Gateway</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vulnerabilities Page -->
+    <div class="page" id="page-vulns">
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Vulnerability Intelligence</div>
+          <div class="section-line"></div>
+        </div>
+        <div class="vuln-grid" id="vuln-grid"></div>
+      </div>
+    </div>
+
+    <!-- Timeline Page -->
+    <div class="page" id="page-timeline">
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Change Timeline</div>
+          <div class="section-line"></div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px">
+          <div class="timeline" id="timeline"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attack Graph Page -->
+    <div class="page" id="page-attack">
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Attack Surface Graph</div>
+          <div class="section-line"></div>
+          <div class="section-badge">EDUCATIONAL</div>
+        </div>
+        <div class="attack-graph-wrap">
+          <canvas id="attack-canvas" height="520"></canvas>
+        </div>
+        <div style="margin-top:12px;padding:14px 16px;background:rgba(255,136,0,0.08);border:1px solid rgba(255,136,0,0.25);border-radius:10px">
+          <div style="font-family:var(--font-mono);font-size:10px;color:var(--neon-orange);margin-bottom:6px;letter-spacing:1px">⚠ EDUCATIONAL MODE</div>
+          <div style="font-size:13px;color:var(--text-secondary)">This graph shows potential attack paths for defensive awareness only. No exploitation is performed. Use this information to harden your network defenses.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- AI Assistant Panel -->
+<div class="ai-panel" id="ai-panel">
+  <div class="ai-header">
+    <div class="ai-avatar">🤖</div>
+    <div>
+      <div class="ai-name">ARIA</div>
+      <div class="ai-status">AI Security Assistant</div>
+    </div>
+    <div class="ai-close" onclick="toggleAI()">✕</div>
+  </div>
+  <div class="ai-messages" id="ai-messages">
+    <div class="ai-msg ai">Hello! I'm ARIA, your AI security assistant. I can help you understand your scan results, explain vulnerabilities, and provide remediation guidance. What would you like to know?</div>
+  </div>
+  <div class="ai-quick-btns">
+    <div class="ai-quick" onclick="askAI('Which host is most at risk?')">Most risky host?</div>
+    <div class="ai-quick" onclick="askAI('Explain the critical vulnerabilities found')">Critical vulns</div>
+    <div class="ai-quick" onclick="askAI('How do I secure SSH?')">Secure SSH</div>
+    <div class="ai-quick" onclick="askAI('What does port 445 mean?')">Port 445?</div>
+    <div class="ai-quick" onclick="askAI('Generate an executive security report')">Exec report</div>
+  </div>
+  <div class="ai-input-wrap">
+    <input class="ai-input" type="text" id="ai-input" placeholder="Ask about your network security..." onkeydown="if(event.key==='Enter')sendAI()">
+    <button class="ai-send" onclick="sendAI()">➤</button>
+  </div>
+</div>
+
+<!-- AI Toggle -->
+<div class="ai-toggle-btn" onclick="toggleAI()" title="AI Security Assistant">🤖</div>
+
+<!-- Tooltip -->
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// DATA MODEL
+// ════════════════════════════════════════════════════════
+const HOSTS = [
+  {
+    id:1, ip:'192.168.1.1', name:'gateway.local', mac:'AA:BB:CC:11:22:33',
+    vendor:'Cisco Systems', os:'IOS 15.4', type:'Router', risk:'medium', riskScore:45,
+    icon:'🌐', ports:[
+      {port:22,state:'open',service:'SSH',protocol:'TCP',version:'OpenSSH 7.4',risk:'high'},
+      {port:23,state:'open',service:'Telnet',protocol:'TCP',version:'Cisco Telnet',risk:'critical'},
+      {port:80,state:'open',service:'HTTP',protocol:'TCP',version:'Apache 2.2.31',risk:'medium'},
+      {port:443,state:'open',service:'HTTPS',protocol:'TCP',version:'Apache 2.2.31',risk:'low'},
+      {port:161,state:'open',service:'SNMP',protocol:'UDP',version:'SNMPv1',risk:'critical'},
+    ]
+  },
+  {
+    id:2, ip:'192.168.1.5', name:'fileserver.local', mac:'BB:CC:DD:22:33:44',
+    vendor:'Dell Technologies', os:'Windows Server 2016', type:'Server', risk:'critical', riskScore:82,
+    icon:'🖥', ports:[
+      {port:21,state:'open',service:'FTP',protocol:'TCP',version:'vsftpd 2.3.4',risk:'critical'},
+      {port:135,state:'open',service:'RPC',protocol:'TCP',version:'Microsoft RPC',risk:'high'},
+      {port:139,state:'open',service:'NetBIOS',protocol:'TCP',version:'Windows',risk:'high'},
+      {port:445,state:'open',service:'SMB',protocol:'TCP',version:'SMBv1',risk:'critical'},
+      {port:3389,state:'open',service:'RDP',protocol:'TCP',version:'RDP 6.1',risk:'high'},
+      {port:5985,state:'open',service:'WinRM',protocol:'TCP',version:'WinRM 2.0',risk:'medium'},
+    ]
+  },
+  {
+    id:3, ip:'192.168.1.10', name:'webserver.local', mac:'CC:DD:EE:33:44:55',
+    vendor:'HP Inc.', os:'Ubuntu 18.04 LTS', type:'Server', risk:'high', riskScore:68,
+    icon:'🌍', ports:[
+      {port:22,state:'open',service:'SSH',protocol:'TCP',version:'OpenSSH 6.6',risk:'medium'},
+      {port:80,state:'open',service:'HTTP',protocol:'TCP',version:'nginx 1.10.3',risk:'medium'},
+      {port:443,state:'open',service:'HTTPS',protocol:'TCP',version:'nginx 1.10.3',risk:'low'},
+      {port:3306,state:'open',service:'MySQL',protocol:'TCP',version:'MySQL 5.7.30',risk:'high'},
+      {port:6379,state:'open',service:'Redis',protocol:'TCP',version:'Redis 3.0.6',risk:'critical'},
+    ]
+  },
+  {
+    id:4, ip:'192.168.1.15', name:'devbox.local', mac:'DD:EE:FF:44:55:66',
+    vendor:'Apple Inc.', os:'macOS Monterey', type:'Workstation', risk:'medium', riskScore:52,
+    icon:'💻', ports:[
+      {port:22,state:'open',service:'SSH',protocol:'TCP',version:'OpenSSH 8.6',risk:'low'},
+      {port:5000,state:'open',service:'HTTP-Dev',protocol:'TCP',version:'Flask 2.0.1',risk:'medium'},
+      {port:8080,state:'open',service:'HTTP-Alt',protocol:'TCP',version:'Node.js',risk:'medium'},
+      {port:27017,state:'open',service:'MongoDB',protocol:'TCP',version:'MongoDB 4.4',risk:'high'},
+    ]
+  },
+  {
+    id:5, ip:'192.168.1.20', name:'printer.local', mac:'EE:FF:00:55:66:77',
+    vendor:'HP Inc.', os:'HP Printer OS', type:'Printer', risk:'low', riskScore:28,
+    icon:'🖨', ports:[
+      {port:80,state:'open',service:'HTTP',protocol:'TCP',version:'HP Web Interface',risk:'low'},
+      {port:443,state:'open',service:'HTTPS',protocol:'TCP',version:'HP Web Interface',risk:'low'},
+      {port:9100,state:'open',service:'Raw Print',protocol:'TCP',version:'JetDirect',risk:'medium'},
+    ]
+  },
+  {
+    id:6, ip:'192.168.1.25', name:'camera-01.local', mac:'FF:00:11:66:77:88',
+    vendor:'Hikvision', os:'Linux (embedded)', type:'IoT Camera', risk:'critical', riskScore:91,
+    icon:'📷', ports:[
+      {port:23,state:'open',service:'Telnet',protocol:'TCP',version:'Default creds',risk:'critical'},
+      {port:80,state:'open',service:'HTTP',protocol:'TCP',version:'Hikvision Web',risk:'high'},
+      {port:554,state:'open',service:'RTSP',protocol:'TCP',version:'Live555',risk:'high'},
+      {port:8000,state:'open',service:'SDK Service',protocol:'TCP',version:'Hikvision SDK',risk:'critical'},
+    ]
+  },
+  {
+    id:7, ip:'192.168.1.30', name:'nas.local', mac:'00:11:22:77:88:99',
+    vendor:'Synology', os:'DSM 6.2', type:'NAS', risk:'high', riskScore:65,
+    icon:'💾', ports:[
+      {port:22,state:'open',service:'SSH',protocol:'TCP',version:'OpenSSH 7.9',risk:'low'},
+      {port:80,state:'open',service:'HTTP',protocol:'TCP',version:'nginx 1.17',risk:'low'},
+      {port:443,state:'open',service:'HTTPS',protocol:'TCP',version:'nginx 1.17',risk:'low'},
+      {port:5000,state:'open',service:'DSM',protocol:'TCP',version:'Synology DSM 6.2',risk:'medium'},
+      {port:5001,state:'open',service:'DSM-SSL',protocol:'TCP',version:'Synology DSM 6.2',risk:'medium'},
+      {port:2049,state:'open',service:'NFS',protocol:'TCP',version:'NFSv3',risk:'high'},
+    ]
+  },
+  {
+    id:8, ip:'192.168.1.35', name:'smarttv.local', mac:'11:22:33:88:99:AA',
+    vendor:'Samsung Electronics', os:'Tizen OS', type:'Smart TV', risk:'medium', riskScore:40,
+    icon:'📺', ports:[
+      {port:8001,state:'open',service:'Samsung API',protocol:'TCP',version:'Samsung SmartTV',risk:'medium'},
+      {port:8002,state:'open',service:'Samsung SSL',protocol:'TCP',version:'Samsung SmartTV',risk:'low'},
+      {port:9197,state:'open',service:'mDNS',protocol:'UDP',version:'Tizen',risk:'low'},
+    ]
+  },
+  {
+    id:9, ip:'192.168.1.40', name:'phone-alice.local', mac:'22:33:44:99:AA:BB',
+    vendor:'Apple Inc.', os:'iOS 15.3', type:'Mobile', risk:'low', riskScore:15,
+    icon:'📱', ports:[
+      {port:62078,state:'open',service:'iPhone Sync',protocol:'TCP',version:'Apple Services',risk:'low'},
+    ]
+  },
+  {
+    id:10, ip:'192.168.1.45', name:'voip.local', mac:'33:44:55:AA:BB:CC',
+    vendor:'Cisco Systems', os:'VoIP Firmware', type:'VoIP Phone', risk:'medium', riskScore:48,
+    icon:'📞', ports:[
+      {port:80,state:'open',service:'HTTP',protocol:'TCP',version:'Cisco Web',risk:'low'},
+      {port:5060,state:'open',service:'SIP',protocol:'UDP',version:'SIP/2.0',risk:'high'},
+      {port:5061,state:'open',service:'SIP-TLS',protocol:'TCP',version:'SIP/2.0',risk:'medium'},
+    ]
+  },
+  {
+    id:11, ip:'192.168.1.50', name:'backup.local', mac:'44:55:66:BB:CC:DD',
+    vendor:'Veeam', os:'Linux 5.4', type:'Backup Server', risk:'high', riskScore:70,
+    icon:'🗄', ports:[
+      {port:22,state:'open',service:'SSH',protocol:'TCP',version:'OpenSSH 8.2',risk:'low'},
+      {port:9392,state:'open',service:'Veeam',protocol:'TCP',version:'Veeam B&R 11',risk:'medium'},
+      {port:2500,state:'open',service:'Veeam Transport',protocol:'TCP',version:'Veeam',risk:'medium'},
+    ]
+  },
+  {
+    id:12, ip:'192.168.1.55', name:'laptop-bob.local', mac:'55:66:77:CC:DD:EE',
+    vendor:'Lenovo', os:'Windows 10 Pro', type:'Workstation', risk:'medium', riskScore:55,
+    icon:'💻', ports:[
+      {port:135,state:'open',service:'RPC',protocol:'TCP',version:'Microsoft RPC',risk:'medium'},
+      {port:445,state:'open',service:'SMB',protocol:'TCP',version:'SMBv2',risk:'medium'},
+      {port:5040,state:'open',service:'Unknown',protocol:'TCP',version:'',risk:'low'},
+    ]
+  }
+];
+
+const VULNS = [
+  { title:'Telnet Enabled', service:'Telnet (23)', severity:'critical', color:'var(--neon-red)', score:9.8, cves:['CVE-2021-20211'], desc:'Telnet transmits all data including credentials in plaintext. Any network observer can capture passwords.', impact:'Remote credential theft, full device compromise', fix:'Disable Telnet immediately. Enable SSH with key-based authentication.' },
+  { title:'SMBv1 Protocol Active', service:'SMB (445)', severity:'critical', color:'var(--neon-red)', score:9.3, cves:['CVE-2017-0144','CVE-2017-0145'], desc:'SMBv1 is vulnerable to EternalBlue/WannaCry ransomware attack. This protocol should have been disabled years ago.', impact:'Remote code execution, ransomware propagation across network', fix:'Disable SMBv1 in Windows features. Use SMBv3 with encryption.' },
+  { title:'Redis Exposed Without Auth', service:'Redis (6379)', severity:'critical', color:'var(--neon-red)', score:9.1, cves:['CVE-2022-0543'], desc:'Redis is running without authentication on a network-accessible port. Attackers can read/write all data.', impact:'Full database access, potential RCE via configuration manipulation', fix:'Add requirepass to redis.conf. Bind to 127.0.0.1 only. Use firewall rules.' },
+  { title:'FTP vsftpd 2.3.4 Backdoor', service:'FTP (21)', severity:'critical', color:'var(--neon-red)', score:10.0, cves:['CVE-2011-2523'], desc:'vsftpd 2.3.4 contains a known backdoor. A smiley face in the username triggers a shell on port 6200.', impact:'Complete server compromise with root access', fix:'Upgrade vsftpd immediately. Consider migrating to SFTP (SSH).' },
+  { title:'SNMPv1 Community String', service:'SNMP (161)', severity:'high', color:'var(--neon-orange)', score:7.5, cves:['CVE-2002-0013'], desc:'SNMP v1 uses community strings instead of real authentication. Default "public" string often left unchanged.', impact:'Network device info disclosure, potential reconfiguration', fix:'Upgrade to SNMPv3 with authentication and encryption.' },
+  { title:'RDP Exposed to Network', service:'RDP (3389)', severity:'high', color:'var(--neon-orange)', score:8.1, cves:['CVE-2019-0708','CVE-2020-0609'], desc:'Remote Desktop Protocol exposed. Subject to BlueKeep, DejaBlue, and brute-force attacks.', impact:'Remote code execution, ransomware delivery vector', fix:'Use NLA authentication. Restrict via firewall. Deploy VPN gateway.' },
+  { title:'MySQL World-Accessible', service:'MySQL (3306)', severity:'high', color:'var(--neon-orange)', score:7.8, cves:['CVE-2021-2307'], desc:'MySQL database port accessible from entire network. Should only be reachable from application server.', impact:'Database enumeration, brute force, potential data breach', fix:'Bind MySQL to 127.0.0.1. Use firewall to restrict access.' },
+  { title:'Outdated OpenSSH 6.6', service:'SSH (22)', severity:'high', color:'var(--neon-orange)', score:7.2, cves:['CVE-2016-6515','CVE-2015-5600'], desc:'OpenSSH 6.6 has multiple known vulnerabilities including username enumeration and weak key exchange.', impact:'Username enumeration, brute force amplification', fix:'Upgrade to OpenSSH 8.8+. Disable password auth. Use fail2ban.' },
+  { title:'NFS Share Exposed', service:'NFS (2049)', severity:'high', color:'var(--neon-orange)', score:7.0, cves:['CVE-2019-3010'], desc:'NFS shares accessible from the network can expose sensitive files without proper access controls.', impact:'Unauthorized file system access, data exfiltration', fix:'Configure /etc/exports with restricted IP ranges. Use Kerberos auth.' },
+  { title:'SIP Without TLS', service:'SIP (5060)', severity:'medium', color:'var(--neon-yellow)', score:5.5, cves:[], desc:'SIP traffic is unencrypted. VoIP calls and signaling can be intercepted and recorded.', impact:'Eavesdropping on phone calls, toll fraud', fix:'Use SIP over TLS (port 5061) and SRTP for media encryption.' },
+  { title:'MongoDB Unprotected', service:'MongoDB (27017)', severity:'high', color:'var(--neon-orange)', score:7.4, cves:['CVE-2021-32040'], desc:'MongoDB port open to the local network without IP restrictions. Development databases often have no auth.', impact:'Full database access, data theft', fix:'Enable MongoDB authentication. Bind to specific interface only.' },
+  { title:'HTTP Without Redirect', service:'HTTP (80)', severity:'medium', color:'var(--neon-yellow)', score:5.0, cves:[], desc:'Plain HTTP without HTTPS redirect exposes web traffic to interception and modification.', impact:'Session hijacking, credential sniffing, MITM attacks', fix:'Implement HTTPS redirect (301). Use HSTS header.' },
+];
+
+const TIMELINE_EVENTS = [
+  { time:'2024-01-15 09:42', type:'new', text:'<strong>New device detected:</strong> camera-01.local (192.168.1.25) — Hikvision IoT Camera' },
+  { time:'2024-01-15 09:38', type:'new', text:'<strong>Port opened:</strong> Redis 6379 on webserver.local — No authentication detected' },
+  { time:'2024-01-14 22:10', type:'change', text:'<strong>Service changed:</strong> fileserver.local SMB version updated — still using SMBv1' },
+  { time:'2024-01-14 18:30', type:'new', text:'<strong>New device:</strong> laptop-bob.local (192.168.1.55) — Lenovo Workstation joined network' },
+  { time:'2024-01-14 14:05', type:'change', text:'<strong>Risk level change:</strong> backup.local elevated from MEDIUM to HIGH' },
+  { time:'2024-01-13 11:20', type:'normal', text:'<strong>Scan completed:</strong> Full network sweep — 11 hosts discovered, 38 ports mapped' },
+  { time:'2024-01-12 09:00', type:'change', text:'<strong>Port closed:</strong> Port 23 closed on gateway.local after remediation attempt' },
+  { time:'2024-01-11 16:45', type:'normal', text:'<strong>Baseline established:</strong> Network inventory snapshot created' },
+];
+
+const PORT_EXPLAIN = {
+  21: { what:'FTP (File Transfer Protocol) — used to transfer files.', why:'FTP sends files and passwords in plain text — anyone on the network can capture them.', risk:'Critical — credential theft and file interception possible.', action:'Disable FTP. Use SFTP or SCP instead which encrypt transfers.' },
+  22: { what:'SSH (Secure Shell) — used for encrypted remote login and file transfer.', why:'SSH is generally safe but older versions have vulnerabilities. Weak passwords enable brute-force.', risk:'Medium — depends on configuration and authentication method.', action:'Use SSH key authentication. Disable root login. Install fail2ban. Keep updated.' },
+  23: { what:'Telnet — old protocol for remote login, sends everything in plaintext.', why:'Telnet is extremely dangerous because anyone on the network can see your username, password, and every command you type.', risk:'Critical — should NEVER be enabled on any network.', action:'Disable Telnet immediately. Replace with SSH everywhere.' },
+  80: { what:'HTTP — the standard web protocol. Websites you visit use this.', why:'HTTP traffic is unencrypted. Anyone between you and the server can read the data.', risk:'Medium — session cookies and credentials can be stolen.', action:'Redirect all HTTP to HTTPS. Implement HSTS headers.' },
+  135: { what:'Windows RPC (Remote Procedure Call) — Windows system communication service.', why:'RPC has historically been targeted by worms (Blaster, Sasser). Exposed RPC increases attack surface.', risk:'Medium — should not be exposed outside local network.', action:'Block port 135 at the firewall perimeter.' },
+  139: { what:'NetBIOS Session Service — old Windows file sharing protocol.', why:'NetBIOS leaks computer names and network information. Associated with many historical attacks.', risk:'High — enables network enumeration and older exploits.', action:'Disable NetBIOS over TCP/IP. Use modern SMBv3 instead.' },
+  161: { what:'SNMP (Simple Network Management Protocol) — used to monitor and manage network devices.', why:'SNMPv1/v2 use "community strings" (basically passwords) sent in plaintext. Default string is often "public".', risk:'High — can expose device configuration and allow unauthorized changes.', action:'Upgrade to SNMPv3 with authentication. Change default community strings.' },
+  443: { what:'HTTPS — encrypted web protocol. The secure version of HTTP.', why:'HTTPS encrypts all traffic between browser and server. Essential for any login page.', risk:'Low if configured properly. Check for outdated TLS versions.', action:'Ensure TLS 1.2+ only. Enable HSTS. Use strong cipher suites.' },
+  445: { what:'SMB (Server Message Block) — Windows file and printer sharing protocol.', why:'SMBv1 was exploited by WannaCry ransomware affecting hundreds of thousands of computers worldwide.', risk:'Critical if SMBv1 — High for SMBv2/3 depending on config.', action:'Disable SMBv1. Enable SMB signing. Restrict to necessary hosts only.' },
+  554: { what:'RTSP (Real-Time Streaming Protocol) — used for IP camera video streams.', why:'IoT cameras often use default credentials and outdated firmware with known vulnerabilities.', risk:'High — unauthorized video access, possible network pivot point.', action:'Change default credentials. Update firmware. Put on isolated VLAN.' },
+  3306: { what:'MySQL — popular database server.', why:'Database ports should NEVER be exposed to the network. Only the application server should connect.', risk:'High — exposed database can be brute forced or exploited directly.', action:'Bind MySQL to 127.0.0.1 only. Use firewall rules.' },
+  3389: { what:'RDP (Remote Desktop Protocol) — allows graphical remote control of Windows.', why:'RDP has multiple critical vulnerabilities (BlueKeep, DejaBlue) and is constantly brute-forced by attackers.', risk:'Critical — major ransomware delivery vector.', action:'Use NLA authentication. Require VPN for access. Monitor with alerts.' },
+  5060: { what:'SIP (Session Initiation Protocol) — VoIP call setup protocol.', why:'Unencrypted SIP allows eavesdropping on phone calls and enables toll fraud.', risk:'Medium — call interception and toll fraud.', action:'Use SIP-TLS on port 5061. Enable SRTP for call encryption.' },
+  6379: { what:'Redis — fast in-memory database/cache.', why:'Redis has no authentication by default. Anyone who can reach this port can read and write all data.', risk:'Critical — data theft and potential remote code execution.', action:'Add authentication. Bind to localhost only. Never expose to internet.' },
+  8000: { what:'Hikvision SDK Service — proprietary interface for IP cameras.', why:'Hikvision cameras have had multiple critical vulnerabilities with default/hardcoded credentials.', risk:'Critical — unauthenticated access to camera system.', action:'Update firmware. Change all default passwords. Isolate on camera VLAN.' },
+  9100: { what:'JetDirect / Raw Print — direct printing protocol.', why:'Anyone can send print jobs. Some attacks use this to extract printer memory or as a persistence mechanism.', risk:'Low-Medium — unauthorized printing, memory disclosure.', action:'Restrict access via firewall to authorized workstations only.' },
+  27017: { what:'MongoDB — NoSQL database server.', why:'Many MongoDB instances are deployed with no authentication during development and never secured properly.', risk:'High — entire database accessible without credentials.', action:'Enable MongoDB authentication. Bind to specific IP. Use firewall.' },
+};
+
+// ════════════════════════════════════════════════════════
+// AI RESPONSES
+// ════════════════════════════════════════════════════════
+const AI_KB = {
+  'most risky': () => `Based on the current scan data, **camera-01.local (192.168.1.25)** is the highest risk device with a score of 91/100. Here's why:\n\n🔴 Telnet (port 23) is open — plaintext credentials\n🔴 Default credentials likely unchanged (Hikvision known issue)\n🔴 RTSP stream publicly accessible on the network\n🔴 SDK service exposed with multiple CVEs\n\nIoT cameras are frequent network pivot points. I strongly recommend immediately isolating this device to a separate VLAN and changing all default passwords.`,
+  'critical vuln': () => `I found **4 critical vulnerabilities** requiring immediate action:\n\n1. **FTP Backdoor (CVE-2011-2523)** — fileserver.local has vsftpd 2.3.4 with a literal backdoor that gives root access\n\n2. **SMBv1 (EternalBlue)** — fileserver.local is running the protocol WannaCry exploited to infect 300,000+ machines\n\n3. **Redis No Auth** — webserver.local has Redis exposed with zero authentication\n\n4. **Telnet Enabled** — Multiple devices transmitting credentials in plaintext\n\nStart with the FTP backdoor — that's a guaranteed compromise waiting to happen.`,
+  'ssh': () => `**Securing SSH — Step by Step:**\n\n1. **Disable password auth** — Add to /etc/ssh/sshd_config:\n   \`PasswordAuthentication no\`\n\n2. **Use SSH keys only** — Generate with: \`ssh-keygen -t ed25519\`\n\n3. **Disable root login:**\n   \`PermitRootLogin no\`\n\n4. **Change default port** (security through obscurity, but reduces noise):\n   \`Port 2222\`\n\n5. **Install fail2ban** — Auto-blocks brute force:\n   \`apt install fail2ban\`\n\n6. **Upgrade OpenSSH** — Your webserver has 6.6, upgrade to 8.8+\n\nOn your network, 3 hosts have SSH. The webserver has the oldest version and needs updating most urgently.`,
+  'port 445': () => `**Port 445 — SMB (Server Message Block)**\n\nThis is Windows file sharing. Here's what you need to know:\n\n⚠️ **Critical Context:** SMBv1 on port 445 was the attack vector for WannaCry (2017) — one of history's most damaging ransomware attacks (~$4 billion in damages).\n\n**Your network status:**\n- fileserver.local: Running SMBv1 ← CRITICAL RISK\n- laptop-bob.local: Running SMBv2 ← Medium risk\n\n**Immediate actions:**\n1. On fileserver: Run \`Set-SmbServerConfiguration -EnableSMB1Protocol $false\` in PowerShell\n2. Enable SMB signing on all Windows hosts\n3. Block 445 at the network perimeter\n\nSMB should NEVER be exposed to the internet. Make sure your firewall blocks this port externally.`,
+  'exec report': () => `**Executive Security Report — Network Assessment**\n━━━━━━━━━━━━━━━━━━━━━━━━\n📊 **Overall Security Posture: POOR (42/100)**\n\n**Summary:** The network scan discovered 12 devices with significant security deficiencies. Immediate action is required on 3 systems to prevent potential data breach or ransomware infection.\n\n**Critical Findings:**\n• 1 system has a confirmed backdoor (fileserver.local — vsftpd CVE-2011-2523)\n• 2 systems running WannaCry-vulnerable SMBv1\n• Multiple IoT devices with default credentials\n\n**Business Impact:** Current vulnerabilities could result in complete network compromise, data loss, and regulatory penalties (GDPR/HIPAA if applicable).\n\n**Recommended Priority Actions:**\n1. Patch fileserver immediately (est. 2 hours)\n2. Disable SMBv1 network-wide (est. 1 hour)\n3. Network segment IoT devices (est. 4 hours)\n4. Implement patch management process (ongoing)\n\n**Estimated Risk Reduction:** Following these steps would improve score to 71/100.`
+};
+
+function getAIResponse(q) {
+  const ql = q.toLowerCase();
+  if (ql.includes('risky') || ql.includes('risk')) return AI_KB['most risky']();
+  if (ql.includes('critical') || ql.includes('vuln')) return AI_KB['critical vuln']();
+  if (ql.includes('ssh')) return AI_KB['ssh']();
+  if (ql.includes('445') || ql.includes('smb')) return AI_KB['port 445']();
+  if (ql.includes('exec') || ql.includes('report')) return AI_KB['exec report']();
+  return `I'm analyzing your question about "${q}"...\n\nBased on your network scan:\n• 12 hosts discovered, 47 ports open\n• Critical issues on fileserver.local and camera-01.local\n• Overall security score: 42/100\n\nFor specific guidance on this topic, I'd recommend reviewing the Vulnerabilities page for detailed CVE information and remediation steps. Would you like me to explain any specific finding in detail?`;
+}
+
+// ════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════
+let scanRunning = false;
+let selectedHost = null;
+let aiOpen = false;
+let scanLogs = [];
+let activeOpts = { quick:true, deep:false, tcp:true, udp:false, os:true, svc:true };
+let topoNodes = [];
+let topoAnimFrame = null;
+
+// ════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════
+window.addEventListener('load', () => {
+  const msgs = ['INITIALIZING SUBSYSTEMS...','LOADING THREAT INTELLIGENCE...','CALIBRATING SCAN ENGINE...','READY.'];
+  let i = 0;
+  const lt = document.getElementById('loading-text');
+  const iv = setInterval(() => {
+    if (i < msgs.length) { lt.textContent = msgs[i++]; }
+    else {
+      clearInterval(iv);
+      setTimeout(() => {
+        const ls = document.getElementById('loading-screen');
+        ls.style.opacity = '0';
+        setTimeout(() => { ls.style.display = 'none'; document.getElementById('app').style.display = 'flex'; init(); }, 500);
+      }, 400);
+    }
+  }, 300);
+});
+
+function init() {
+  renderHostList();
+  renderVulns();
+  renderTimeline();
+  renderHeatmap();
+  renderExposedServices();
+  initTopology();
+  initAttackGraph();
+  addLog('info', 'NetScan Pro initialized — system ready');
+  addLog('data', 'Loaded 12 hosts from previous scan results');
+  addLog('success', 'Threat intelligence database: 89,432 CVEs loaded');
+}
+
+// ════════════════════════════════════════════════════════
+// NAV
+// ════════════════════════════════════════════════════════
+function switchPage(pg) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + pg).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (pg === 'topology') setTimeout(drawTopology, 100);
+  if (pg === 'attack') setTimeout(drawAttackGraph, 100);
+}
+
+// ════════════════════════════════════════════════════════
+// SCAN ENGINE SIMULATOR
+// ════════════════════════════════════════════════════════
+function toggleOpt(o) {
+  activeOpts[o] = !activeOpts[o];
+  const pairs = {quick:'deep', deep:'quick'};
+  if (pairs[o] && activeOpts[o]) { activeOpts[pairs[o]] = false; document.getElementById('opt-'+pairs[o]).classList.remove('active'); }
+  document.getElementById('opt-'+o).classList.toggle('active', activeOpts[o]);
+}
+
+async function startScan() {
+  if (scanRunning) return;
+  scanRunning = true;
+  const btn = document.getElementById('scan-btn');
+  btn.disabled = true; btn.textContent = '⏳ SCANNING...';
+  document.getElementById('scan-progress').classList.add('visible');
+  document.getElementById('scan-status-badge').textContent = 'SCANNING';
+  document.getElementById('header-status-text').textContent = 'SCAN IN PROGRESS';
+  
+  const target = document.getElementById('scan-target').value || '192.168.1.0/24';
+  const steps = [
+    [5, 'info', `Starting scan: ${target}`],
+    [10, 'info', 'ARP ping sweep — discovering live hosts...'],
+    [18, 'success', 'Host 192.168.1.1 — ALIVE (1.2ms)'],
+    [22, 'success', 'Host 192.168.1.5 — ALIVE (0.8ms)'],
+    [26, 'success', 'Host 192.168.1.10 — ALIVE (2.1ms)'],
+    [30, 'success', 'Host 192.168.1.15 — ALIVE (5.3ms)'],
+    [33, 'data', 'Resolved MAC addresses via ARP cache...'],
+    [38, 'info', 'Port scanning — TCP SYN scan on top 1000 ports...'],
+    [45, 'success', 'Open port: 192.168.1.1:22 (SSH)'],
+    [47, 'warn', 'Open port: 192.168.1.1:23 (TELNET) ⚠ DANGEROUS'],
+    [50, 'warn', 'Open port: 192.168.1.5:445 (SMB) ⚠ CHECK VERSION'],
+    [53, 'error', 'Open port: 192.168.1.5:21 (FTP) — CVE-2011-2523 DETECTED'],
+    [57, 'error', 'Open port: 192.168.1.10:6379 (REDIS) — NO AUTHENTICATION'],
+    [62, 'info', 'Service version detection running...'],
+    [68, 'data', 'nginx 1.10.3 on 192.168.1.10:80 (outdated)'],
+    [72, 'data', 'MySQL 5.7.30 on 192.168.1.10:3306'],
+    [75, 'warn', 'IoT device detected: 192.168.1.25 (Hikvision)'],
+    [80, 'error', 'CRITICAL: camera-01.local Telnet with default creds suspected'],
+    [85, 'info', 'OS fingerprinting...'],
+    [89, 'data', 'Windows Server 2016 — 192.168.1.5'],
+    [92, 'data', 'Ubuntu 18.04 LTS — 192.168.1.10'],
+    [95, 'info', 'Vulnerability correlation running...'],
+    [98, 'warn', 'SMBv1 detected — EternalBlue/WannaCry vulnerability present'],
+    [100, 'success', `Scan complete: 12 hosts, 47 open ports, 4 critical vulnerabilities`],
+  ];
+
+  for (const [prog, type, msg] of steps) {
+    await delay(activeOpts.quick ? 120 : 250);
+    document.getElementById('progress-bar').style.width = prog + '%';
+    document.getElementById('progress-label').textContent = msg.substring(0,50) + (msg.length>50?'...':'');
+    addLog(type, msg);
+  }
+
+  await delay(600);
+  btn.disabled = false; btn.textContent = '▶ RESCAN NETWORK';
+  document.getElementById('scan-status-badge').textContent = 'COMPLETE';
+  document.getElementById('header-status-text').textContent = 'LAST SCAN: JUST NOW';
+  scanRunning = false;
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function addLog(type, msg) {
+  const log = document.getElementById('scan-log');
+  const now = new Date(); const ts = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+  const el = document.createElement('div');
+  el.className = `log-line ${type}`;
+  el.innerHTML = `<span class="ts">[${ts}]</span><span class="msg">${msg}</span>`;
+  log.appendChild(el); log.scrollTop = log.scrollHeight;
+  scanLogs.push({ts, type, msg});
+  document.getElementById('log-count').textContent = scanLogs.length + ' entries';
+}
+
+// ════════════════════════════════════════════════════════
+// HOST LIST
+// ════════════════════════════════════════════════════════
+function renderHostList() {
+  const list = document.getElementById('host-list');
+  list.innerHTML = HOSTS.map(h => `
+    <div class="host-item" id="host-item-${h.id}" onclick="selectHost(${h.id})">
+      <div class="host-ip">${h.icon} ${h.ip}</div>
+      <div class="host-name">${h.name}</div>
+      <div class="host-meta">
+        <span class="host-badge badge-${h.risk}">${h.risk.toUpperCase()}</span>
+        <span class="host-ports">${h.ports.length} ports</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectHost(id) {
+  selectedHost = HOSTS.find(h => h.id === id);
+  document.querySelectorAll('.host-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('host-item-' + id).classList.add('active');
+  renderHostDetail(selectedHost);
+  // Switch to hosts page if not already
+  if (!document.getElementById('page-hosts').classList.contains('active')) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('page-hosts').classList.add('active');
+    document.querySelectorAll('.nav-tab')[1].classList.add('active');
+  }
+}
+
+function renderHostDetail(h) {
+  const scoreColor = h.riskScore >= 80 ? 'var(--neon-red)' : h.riskScore >= 60 ? 'var(--neon-orange)' : h.riskScore >= 40 ? 'var(--neon-yellow)' : 'var(--neon-green)';
+  const scorePct = h.riskScore; const scoreArc = Math.round(scorePct/100 * 360);
+  const panel = document.getElementById('host-detail-panel');
+  panel.innerHTML = `
+    <div class="host-header-card">
+      <div class="host-icon">${h.icon}</div>
+      <div style="flex:1;min-width:0">
+        <div class="host-detail-name">${h.name}</div>
+        <div class="host-detail-ip">${h.ip}</div>
+        <div class="host-detail-meta">
+          <span class="meta-pill">MAC: ${h.mac}</span>
+          <span class="meta-pill">${h.vendor}</span>
+          <span class="meta-pill">${h.os}</span>
+          <span class="meta-pill">${h.type}</span>
+        </div>
+      </div>
+      <div class="risk-score-circle" style="background:conic-gradient(${scoreColor} 0% ${scorePct}%, var(--bg3) ${scorePct}% 100%)">
+        <div class="risk-score-inner">
+          <div class="risk-score-num" style="color:${scoreColor}">${h.riskScore}</div>
+          <div class="risk-score-lbl">RISK</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">Open Ports & Services</div>
+        <div class="section-line"></div>
+        <div class="section-badge">${h.ports.filter(p=>p.state==='open').length} OPEN</div>
+      </div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden">
+        <table class="port-table">
+          <thead><tr>
+            <th>Port</th><th>State</th><th>Service</th><th>Version</th><th>Risk</th><th>Info</th>
+          </tr></thead>
+          <tbody>
+            ${h.ports.map(p => `
+              <tr>
+                <td><div class="port-num">${p.port}/${p.protocol}</div></td>
+                <td><div class="port-state"><div class="dot dot-${p.state}"></div>${p.state}</div></td>
+                <td><div class="port-service">${p.service}</div></td>
+                <td><div class="port-version">${p.version || '—'}</div></td>
+                <td><span class="host-badge badge-${p.risk}">${p.risk.toUpperCase()}</span></td>
+                <td><button class="explain-btn" onclick="toggleExplain(${p.port}, this)">▸ EXPLAIN</button></td>
+              </tr>
+              <tr id="exp-row-${h.id}-${p.port}" style="display:none">
+                <td colspan="6" style="padding:0 14px 14px">
+                  ${renderExplanation(p)}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">Security Recommendations</div>
+        <div class="section-line"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${h.ports.filter(p=>p.risk==='critical'||p.risk==='high').map(p => {
+          const e = PORT_EXPLAIN[p.port];
+          if (!e) return '';
+          const col = p.risk==='critical' ? 'var(--neon-red)' : 'var(--neon-orange)';
+          return `<div style="padding:12px 16px;border-radius:8px;background:var(--bg2);border:1px solid ${col}22;border-left:3px solid ${col}">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <span class="host-badge badge-${p.risk}">${p.risk.toUpperCase()}</span>
+              <span style="font-weight:600;color:var(--text-primary)">Port ${p.port} — ${p.service}</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary)">${e.action}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderExplanation(p) {
+  const e = PORT_EXPLAIN[p.port] || {
+    what:`Port ${p.port} is running ${p.service}.`,
+    why:`This service is accessible from the network.`,
+    risk:`Risk level: ${p.risk}.`,
+    action:`Review this service and ensure it's necessary and properly secured.`
+  };
+  const cves = p.risk === 'critical' ? ['CVE-2021-0001','CVE-2020-9999'] : p.risk === 'high' ? ['CVE-2021-1234'] : [];
+  return `<div class="explanation-box open">
+    <div class="exp-grid">
+      <div>
+        <div class="exp-item-label">WHAT IS IT?</div>
+        <div class="exp-item-text">${e.what}</div>
+      </div>
+      <div>
+        <div class="exp-item-label">WHY DOES IT MATTER?</div>
+        <div class="exp-item-text">${e.why}</div>
+      </div>
+      <div>
+        <div class="exp-item-label">POSSIBLE RISK</div>
+        <div class="exp-item-text">${e.risk}</div>
+      </div>
+      <div>
+        <div class="exp-item-label">RECOMMENDED ACTION</div>
+        <div class="exp-item-text">${e.action}</div>
+      </div>
+    </div>
+    ${cves.length ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)"><div class="exp-item-label" style="margin-bottom:6px">RELATED CVEs</div>${cves.map(c=>`<span class="cve-tag">${c}</span>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+function toggleExplain(port, btn) {
+  const hid = selectedHost.id;
+  const row = document.getElementById(`exp-row-${hid}-${port}`);
+  if (!row) return;
+  const open = row.style.display !== 'none';
+  row.style.display = open ? 'none' : 'table-row';
+  btn.textContent = open ? '▸ EXPLAIN' : '▾ CLOSE';
+}
+
+// ════════════════════════════════════════════════════════
+// VULNS
+// ════════════════════════════════════════════════════════
+function renderVulns() {
+  document.getElementById('vuln-grid').innerHTML = VULNS.map(v => `
+    <div class="vuln-card" onclick="this.querySelector('.vuln-detail').style.display=this.querySelector('.vuln-detail').style.display==='block'?'none':'block'">
+      <div class="vuln-severity">
+        <span class="host-badge badge-${v.severity==='critical'?'critical':v.severity==='high'?'high':'medium'}">${v.severity.toUpperCase()}</span>
+        <div class="severity-bar" style="color:${v.color}"></div>
+        <span class="vuln-score" style="color:${v.color}">${v.score.toFixed(1)}</span>
+      </div>
+      <div class="vuln-title">${v.title}</div>
+      <div class="vuln-desc">${v.desc}</div>
+      <div class="vuln-footer">
+        <span class="vuln-cve">${v.service}</span>
+        ${v.cves.map(c=>`<span class="cve-tag">${c}</span>`).join('')}
+      </div>
+      <div class="vuln-detail" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+        <div class="exp-item-label">IMPACT</div>
+        <div class="exp-item-text" style="font-size:12px;margin-bottom:8px">${v.impact}</div>
+        <div class="exp-item-label">REMEDIATION</div>
+        <div class="exp-item-text" style="font-size:12px;color:var(--neon-green)">${v.fix}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// TIMELINE
+// ════════════════════════════════════════════════════════
+function renderTimeline() {
+  document.getElementById('timeline').innerHTML = TIMELINE_EVENTS.map(e => `
+    <div class="timeline-item ${e.type}">
+      <div class="timeline-dot"></div>
+      <div class="timeline-time">${e.time}</div>
+      <div class="timeline-text">${e.text}</div>
+    </div>
+  `).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// HEATMAP
+// ════════════════════════════════════════════════════════
+const HEATMAP_PORTS = [
+  {p:21,r:1.0},{p:22,r:0.4},{p:23,r:1.0},{p:25,r:0.6},{p:53,r:0.3},
+  {p:80,r:0.4},{p:110,r:0.5},{p:135,r:0.6},{p:139,r:0.7},{p:143,r:0.4},
+  {p:161,r:0.8},{p:389,r:0.5},{p:443,r:0.2},{p:445,r:1.0},{p:514,r:0.7},
+  {p:554,r:0.7},{p:587,r:0.3},{p:993,r:0.2},{p:995,r:0.2},{p:1433,r:0.9},
+  {p:1521,r:0.8},{p:2049,r:0.7},{p:3306,r:0.8},{p:3389,r:0.9},{p:4444,r:1.0},
+  {p:5060,r:0.5},{p:5432,r:0.6},{p:5900,r:0.8},{p:5985,r:0.5},{p:6379,r:1.0},
+  {p:8080,r:0.4},{p:8443,r:0.3},{p:8888,r:0.5},{p:9100,r:0.4},{p:9200,r:0.7},
+  {p:27017,r:0.8},{p:27018,r:0.8},{p:50000,r:0.6},{p:50030,r:0.5},{p:62078,r:0.2},
+];
+function riskToColor(r) {
+  if (r >= 0.9) return '#ff3355';
+  if (r >= 0.7) return '#ff8800';
+  if (r >= 0.5) return '#ffe000';
+  if (r >= 0.3) return '#88cc44';
+  return '#00ff88';
+}
+function renderHeatmap() {
+  const grid = document.getElementById('heatmap');
+  grid.innerHTML = HEATMAP_PORTS.map(({p,r}) => {
+    const col = riskToColor(r);
+    return `<div class="heatmap-cell" style="background:${col}22;border:1px solid ${col}44" title="Port ${p} — Risk: ${Math.round(r*100)}%" onclick="showPortTooltip(event,${p},${r})" onmouseenter="showPortTooltip(event,${p},${r})" onmouseleave="hideTooltip()"></div>`;
+  }).join('');
+}
+function showPortTooltip(e, port, risk) {
+  const tip = document.getElementById('tooltip');
+  const ex = PORT_EXPLAIN[port];
+  tip.innerHTML = `<div style="font-family:var(--font-mono);font-size:11px;color:var(--neon-cyan);margin-bottom:4px">Port ${port}</div><div style="margin-bottom:4px">${ex ? ex.what.substring(0,80) : 'Network service'}</div><div style="color:${riskToColor(risk)};font-family:var(--font-mono);font-size:10px">Risk: ${Math.round(risk*100)}%</div>`;
+  tip.style.left = (e.clientX+12) + 'px';
+  tip.style.top = (e.clientY+12) + 'px';
+  tip.classList.add('visible');
+}
+function hideTooltip() { document.getElementById('tooltip').classList.remove('visible'); }
+
+// ════════════════════════════════════════════════════════
+// EXPOSED SERVICES
+// ════════════════════════════════════════════════════════
+function renderExposedServices() {
+  const services = [
+    {name:'SSH',count:5,risk:'medium',color:'var(--neon-yellow)'},
+    {name:'HTTP',count:8,risk:'medium',color:'var(--neon-yellow)'},
+    {name:'HTTPS',count:6,risk:'low',color:'var(--neon-green)'},
+    {name:'SMB',count:2,risk:'critical',color:'var(--neon-red)'},
+    {name:'Telnet',count:2,risk:'critical',color:'var(--neon-red)'},
+    {name:'MySQL',count:1,risk:'high',color:'var(--neon-orange)'},
+    {name:'RDP',count:1,risk:'high',color:'var(--neon-orange)'},
+    {name:'Redis',count:1,risk:'critical',color:'var(--neon-red)'},
+  ];
+  const el = document.getElementById('exposed-services-list');
+  el.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px">` + services.map(s => `
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:8px">
+      <div style="font-family:var(--font-mono);font-size:13px;color:var(--text-primary);width:80px">${s.name}</div>
+      <div style="flex:1;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden">
+        <div style="height:100%;width:${s.count*10}%;background:${s.color};border-radius:3px;box-shadow:0 0 6px ${s.color}66"></div>
+      </div>
+      <div style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);width:20px;text-align:right">${s.count}</div>
+      <span class="host-badge badge-${s.risk}">${s.risk.toUpperCase()}</span>
+    </div>
+  `).join('') + '</div>';
+}
+
+// ════════════════════════════════════════════════════════
+// TOPOLOGY CANVAS
+// ════════════════════════════════════════════════════════
+function initTopology() {
+  const canvas = document.getElementById('topology-canvas');
+  topoNodes = HOSTS.map((h, i) => {
+    const angle = (i / HOSTS.length) * Math.PI * 2 - Math.PI/2;
+    const r = 170;
+    const cx = canvas.offsetWidth/2 || 400;
+    const cy = 250;
+    return {
+      ...h,
+      x: cx + (i===0 ? 0 : Math.cos(angle) * r),
+      y: cy + (i===0 ? 0 : Math.sin(angle) * r),
+      vx: 0, vy: 0, dragging: false,
+      color: h.risk==='critical' ? '#ff3355' : h.risk==='high' ? '#ff8800' : h.risk==='medium' ? '#ffe000' : '#00ff88',
+      radius: h.id===1 ? 22 : 16,
+    };
+  });
+}
+
+function drawTopology() {
+  const canvas = document.getElementById('topology-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth; const H = canvas.height;
+  canvas.width = W;
+
+  // Center gateway
+  topoNodes[0].x = W/2; topoNodes[0].y = H/2;
+  topoNodes[0].color = '#00f5ff';
+
+  if (topoAnimFrame) cancelAnimationFrame(topoAnimFrame);
+
+  let hoveredNode = null;
+  let dragNode = null;
+  let dragOffX = 0, dragOffY = 0;
+
+  canvas.onmousemove = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (W / rect.width);
+    const my = (e.clientY - rect.top) * (H / rect.height);
+    hoveredNode = topoNodes.find(n => Math.hypot(n.x-mx, n.y-my) < n.radius+4) || null;
+    canvas.style.cursor = hoveredNode ? 'pointer' : 'grab';
+    if (dragNode) { dragNode.x = mx - dragOffX; dragNode.y = my - dragOffY; }
+  };
+  canvas.onmousedown = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (W / rect.width);
+    const my = (e.clientY - rect.top) * (H / rect.height);
+    dragNode = topoNodes.find(n => Math.hypot(n.x-mx, n.y-my) < n.radius+4) || null;
+    if (dragNode) { dragOffX = mx-dragNode.x; dragOffY = my-dragNode.y; }
+  };
+  canvas.onmouseup = (e) => {
+    if (dragNode && Math.hypot(dragNode.vx, dragNode.vy) < 2) {
+      // click: select host
+      const h = HOSTS.find(h=>h.id===dragNode.id);
+      if (h) { selectHost(h.id); }
+    }
+    dragNode = null;
+  };
+  canvas.onmouseleave = () => { dragNode = null; hoveredNode = null; };
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Draw connections
+    topoNodes.slice(1).forEach(n => {
+      const gw = topoNodes[0];
+      ctx.beginPath();
+      ctx.moveTo(gw.x, gw.y); ctx.lineTo(n.x, n.y);
+      ctx.strokeStyle = n === hoveredNode ? 'rgba(0,245,255,0.4)' : 'rgba(0,245,255,0.1)';
+      ctx.lineWidth = n === hoveredNode ? 1.5 : 0.8;
+      ctx.setLineDash([5, 10]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Animate packet
+      const t = (Date.now() / 1500) % 1;
+      const px = gw.x + (n.x - gw.x) * t;
+      const py = gw.y + (n.y - gw.y) * t;
+      ctx.beginPath();
+      ctx.arc(px, py, 2, 0, Math.PI*2);
+      ctx.fillStyle = n.color + '88';
+      ctx.fill();
+    });
+
+    // Draw nodes
+    topoNodes.forEach(n => {
+      const hovered = n === hoveredNode;
+      const rad = n.radius + (hovered ? 3 : 0);
+
+      // Glow
+      const grd = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, rad*2.5);
+      grd.addColorStop(0, n.color + '44');
+      grd.addColorStop(1, 'transparent');
+      ctx.beginPath(); ctx.arc(n.x, n.y, rad*2.5, 0, Math.PI*2);
+      ctx.fillStyle = grd; ctx.fill();
+
+      // Circle
+      ctx.beginPath(); ctx.arc(n.x, n.y, rad, 0, Math.PI*2);
+      ctx.fillStyle = n.color + '22';
+      ctx.strokeStyle = n.color;
+      ctx.lineWidth = hovered ? 2.5 : 1.5;
+      ctx.fill(); ctx.stroke();
+
+      // Icon
+      ctx.font = `${rad}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'white'; ctx.shadowColor = n.color; ctx.shadowBlur = 6;
+      ctx.fillText(n.icon.charAt(0), n.x, n.y);
+      ctx.shadowBlur = 0;
+
+      // Label
+      if (hovered || n.id === 1) {
+        ctx.font = '11px Share Tech Mono, monospace';
+        ctx.fillStyle = n.color;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(n.ip, n.x, n.y + rad + 5);
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        ctx.fillText(n.name, n.x, n.y + rad + 19);
+      }
+    });
+
+    topoAnimFrame = requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ════════════════════════════════════════════════════════
+// ATTACK GRAPH
+// ════════════════════════════════════════════════════════
+function initAttackGraph() {}
+
+function drawAttackGraph() {
+  const canvas = document.getElementById('attack-canvas');
+  if (!canvas) return;
+  const W = canvas.offsetWidth; const H = canvas.height;
+  canvas.width = W;
+  const ctx = canvas.getContext('2d');
+
+  const nodes = [
+    {x:80,y:260,label:'Internet\nAttacker',color:'#ff3355',r:28,type:'attacker'},
+    {x:220,y:260,label:'Perimeter\nFirewall',color:'#888',r:22,type:'fw'},
+    {x:360,y:160,label:'gateway\n:1.1',color:'#ff8800',r:20,type:'host'},
+    {x:360,y:360,label:'webserver\n:1.10',color:'#ff8800',r:20,type:'host'},
+    {x:500,y:100,label:'fileserver\n:1.5',color:'#ff3355',r:22,type:'critical'},
+    {x:500,y:260,label:'devbox\n:1.15',color:'#ffe000',r:18,type:'host'},
+    {x:500,y:400,label:'camera\n:1.25',color:'#ff3355',r:22,type:'critical'},
+    {x:640,y:160,label:'backup\n:1.50',color:'#ff8800',r:18,type:'host'},
+    {x:640,y:360,label:'nas\n:1.30',color:'#ff8800',r:18,type:'host'},
+  ];
+
+  const edges = [
+    {from:0,to:1,label:'Initial Access',color:'#ff3355',dashed:false},
+    {from:1,to:2,label:'Port scan',color:'#ff8800',dashed:true},
+    {from:1,to:3,label:'Web exploit',color:'#ff8800',dashed:false},
+    {from:2,to:4,label:'RDP Brute',color:'#ff3355',dashed:false},
+    {from:3,to:5,label:'Redis RCE',color:'#ff3355',dashed:false},
+    {from:3,to:6,label:'Telnet',color:'#ff3355',dashed:false},
+    {from:4,to:7,label:'Lateral',color:'#ffe000',dashed:true},
+    {from:4,to:8,label:'SMB Pivot',color:'#ffe000',dashed:true},
+    {from:5,to:4,label:'Escalate',color:'#ff8800',dashed:true},
+  ];
+
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+
+    // Draw edges
+    edges.forEach(e => {
+      const f = nodes[e.from], t = nodes[e.to];
+      ctx.beginPath();
+      ctx.moveTo(f.x, f.y);
+
+      // Bezier curve
+      const cp1x = (f.x + t.x)/2, cp1y = f.y;
+      const cp2x = (f.x + t.x)/2, cp2y = t.y;
+      ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, t.x, t.y);
+
+      ctx.strokeStyle = e.color + 'bb';
+      ctx.lineWidth = 1.5;
+      if (e.dashed) ctx.setLineDash([5,5]); else ctx.setLineDash([]);
+      ctx.stroke(); ctx.setLineDash([]);
+
+      // Arrow head
+      const angle = Math.atan2(t.y - cp2y, t.x - cp2x);
+      const ar = t.r + 4;
+      ctx.beginPath();
+      ctx.moveTo(t.x - ar*Math.cos(angle), t.y - ar*Math.sin(angle));
+      const al = 9, aa = 0.4;
+      ctx.lineTo(t.x - ar*Math.cos(angle) - al*Math.cos(angle-aa), t.y - ar*Math.sin(angle) - al*Math.sin(angle-aa));
+      ctx.moveTo(t.x - ar*Math.cos(angle), t.y - ar*Math.sin(angle));
+      ctx.lineTo(t.x - ar*Math.cos(angle) - al*Math.cos(angle+aa), t.y - ar*Math.sin(angle) - al*Math.sin(angle+aa));
+      ctx.strokeStyle = e.color; ctx.lineWidth = 1.5; ctx.stroke();
+
+      // Label
+      const lx = (f.x+t.x)/2, ly = (f.y+t.y)/2 - 8;
+      ctx.font = '10px Share Tech Mono, monospace';
+      ctx.fillStyle = e.color + 'cc';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(e.label, lx, ly);
+    });
+
+    // Draw nodes
+    nodes.forEach(n => {
+      // Glow
+      const grd = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r*2);
+      grd.addColorStop(0, n.color + '55');
+      grd.addColorStop(1, 'transparent');
+      ctx.beginPath(); ctx.arc(n.x, n.y, n.r*2, 0, Math.PI*2);
+      ctx.fillStyle = grd; ctx.fill();
+
+      // Body
+      ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI*2);
+      ctx.fillStyle = '#0d1426'; ctx.fill();
+      ctx.strokeStyle = n.color;
+      ctx.lineWidth = n.type==='attacker' ? 2.5 : 1.5;
+      ctx.stroke();
+
+      // Label
+      const lines = n.label.split('\n');
+      ctx.font = '10px Share Tech Mono, monospace';
+      ctx.fillStyle = n.color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      lines.forEach((line, i) => ctx.fillText(line, n.x, n.y + (i - (lines.length-1)/2)*13));
+    });
+
+    // Legend
+    const legendItems = [
+      {color:'#ff3355', label:'Critical path'},
+      {color:'#ff8800', label:'High risk path'},
+      {color:'#ffe000', label:'Lateral movement'},
+    ];
+    legendItems.forEach((item, i) => {
+      ctx.strokeStyle = item.color; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(20, 20+i*18); ctx.lineTo(46, 20+i*18); ctx.stroke();
+      ctx.font = '11px Share Tech Mono, monospace';
+      ctx.fillStyle = item.color; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(item.label, 52, 20+i*18);
+    });
+  }
+  draw();
+}
+
+// ════════════════════════════════════════════════════════
+// AI ASSISTANT
+// ════════════════════════════════════════════════════════
+function toggleAI() {
+  aiOpen = !aiOpen;
+  document.getElementById('ai-panel').classList.toggle('open', aiOpen);
+}
+
+function sendAI() {
+  const inp = document.getElementById('ai-input');
+  const q = inp.value.trim();
+  if (!q) return;
+  inp.value = '';
+  askAI(q);
+}
+
+async function askAI(q) {
+  if (!aiOpen) toggleAI();
+  const msgs = document.getElementById('ai-messages');
+  // User bubble
+  const ub = document.createElement('div');
+  ub.className = 'ai-msg user'; ub.textContent = q;
+  msgs.appendChild(ub); msgs.scrollTop = msgs.scrollHeight;
+
+  // Thinking
+  const tb = document.createElement('div');
+  tb.className = 'ai-msg thinking'; tb.textContent = '● ● ● Analyzing...';
+  msgs.appendChild(tb); msgs.scrollTop = msgs.scrollHeight;
+
+  await delay(800 + Math.random()*600);
+  const response = getAIResponse(q);
+  tb.remove();
+
+  const ab = document.createElement('div');
+  ab.className = 'ai-msg ai';
+  // Format response with basic markdown
+  ab.innerHTML = response
+    .replace(/\*\*(.*?)\*\*/g, '<strong style="color:var(--text-primary)">$1</strong>')
+    .replace(/\n/g, '<br>');
+  msgs.appendChild(ab); msgs.scrollTop = msgs.scrollHeight;
+}
+
+// ════════════════════════════════════════════════════════
+// RESIZE
+// ════════════════════════════════════════════════════════
+window.addEventListener('resize', () => {
+  if (document.getElementById('page-topology').classList.contains('active')) drawTopology();
+  if (document.getElementById('page-attack').classList.contains('active')) drawAttackGraph();
+});
+</script>
+</body>
+</html>
